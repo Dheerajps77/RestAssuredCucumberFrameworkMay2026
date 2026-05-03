@@ -1,0 +1,261 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# GitHub Actions – REST Assured API Automation
+#
+# Triggers:
+#   - On push to main/develop branches
+#   - On pull requests
+#   - Manual trigger (workflow_dispatch)
+#
+# Jobs:
+#   - Build: Compile and test-compile the project
+#   - Test: Run TestNG and Cucumber tests in parallel
+#   - Allure: Generate Allure report
+#   - Summary: Publish test execution summary
+#   - Docker: Build Docker image (on main branch)
+#
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: API Test Suite
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  
+  # Allow manual trigger from GitHub UI
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (QA, UAT, PROD)"
+        required: true
+        default: "QA"
+        type: choice
+        options:
+          - QA
+          - UAT
+          - PROD
+      tags:
+        description: "Cucumber tags (e.g. @smoke)"
+        required: false
+        default: ""
+      thread_count:
+        description: "Thread count for parallel execution"
+        required: false
+        default: "4"
+
+jobs:
+  # ═════════════════════════════════════════════════════════════════════
+  # Job 1: Build & Compile
+  # ═════════════════════════════════════════════════════════════════════
+  build:
+    name: Build & Compile
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: maven
+
+      - name: Cache Maven packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Check versions
+        run: |
+          echo "Java Version:"
+          java -version
+          echo ""
+          echo "Maven Version:"
+          mvn --version
+
+      - name: Compile project
+        run: mvn clean test-compile -q -DskipTests
+
+      - name: Verify build success
+        run: echo "✓ Build compilation successful"
+
+  # ═════════════════════════════════════════════════════════════════════
+  # Job 2: Run API Tests
+  # ═════════════════════════════════════════════════════════════════════
+  test:
+    name: Run API Tests
+    needs: build
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        suite: [testng, cucumber]
+      fail-fast: false
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: maven
+
+      - name: Cache Maven packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Set environment variables
+        run: |
+          ENV="${{ github.event.inputs.environment || 'QA' }}"
+          echo "TARGET_ENVIRONMENT=$ENV" >> $GITHUB_ENV
+          echo "THREAD_COUNT=${{ github.event.inputs.thread_count || '4' }}" >> $GITHUB_ENV
+          echo "TAGS=${{ github.event.inputs.tags || '' }}" >> $GITHUB_ENV
+
+      - name: Run TestNG tests
+        if: matrix.suite == 'testng'
+        run: |
+          mvn clean test \
+            -Denv=${{ env.TARGET_ENVIRONMENT }} \
+            -DthreadCount=${{ env.THREAD_COUNT }} \
+            -Dtest="com.automation.tests.*" \
+            -DfailIfNoTests=false \
+            -Dorg.slf4j.simpleLogger.defaultLogLevel=info
+
+      - name: Run Cucumber tests
+        if: matrix.suite == 'cucumber'
+        run: |
+          if [ -n "${{ env.TAGS }}" ]; then
+            mvn clean test \
+              -Denv=${{ env.TARGET_ENVIRONMENT }} \
+              -Dcucumber.filter.tags="${{ env.TAGS }}" \
+              -Dtest=CucumberTestRunner \
+              -DfailIfNoTests=false \
+              -Dorg.slf4j.simpleLogger.defaultLogLevel=info
+          else
+            mvn clean test \
+              -Denv=${{ env.TARGET_ENVIRONMENT }} \
+              -Dtest=CucumberTestRunner \
+              -DfailIfNoTests=false \
+              -Dorg.slf4j.simpleLogger.defaultLogLevel=info
+          fi
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ matrix.suite }}
+          path: |
+            reports/
+            target/surefire-reports/
+            target/cucumber-reports/
+            target/logs/
+          retention-days: 30
+
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.suite }}
+          path: target/allure-results/
+          retention-days: 30
+
+  # ═════════════════════════════════════════════════════════════════════
+  # Job 3: Generate Allure Report
+  # ═════════════════════════════════════════════════════════════════════
+  allure-report:
+    name: Generate Allure Report
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Generate and publish Allure report
+        uses: simple-elf/allure-report-action@master
+        if: always()
+        with:
+          allure_results: allure-results-testng
+          allure_history: allure-history
+          keep_reports: 20
+
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-report
+
+  # ═════════════════════════════════════════════════════════════════════
+  # Job 4: Publish Test Summary
+  # ═════════════════════════════════════════════════════════════════════
+  publish-summary:
+    name: Publish Test Summary
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Create test summary
+        run: |
+          cat >> $GITHUB_STEP_SUMMARY << EOF
+          # Test Execution Summary
+          
+          | Parameter | Value |
+          |-----------|-------|
+          | Environment | ${{ github.event.inputs.environment || 'QA' }} |
+          | Test Status | ${{ needs.test.result }} |
+          | Branch | ${{ github.ref_name }} |
+          | Commit | ${{ github.sha }} |
+          | Run | [#${{ github.run_number }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) |
+          
+          ## Artifacts Available
+          - Test Reports
+          - Allure Results
+          - Build Logs
+          EOF
+
+  # ═════════════════════════════════════════════════════════════════════
+  # Job 5: Docker Build (on main branch only)
+  # ═════════════════════════════════════════════════════════════════════
+  docker-build:
+    name: Build Docker Image
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: restassured-framework:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify build
+        run: echo "✓ Docker image built successfully"

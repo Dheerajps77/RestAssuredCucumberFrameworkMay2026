@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Order Schema",
+  "description": "JSON schema for Order object validation",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "Order unique identifier"
+    },
+    "userId": {
+      "type": "integer",
+      "description": "User ID who placed the order"
+    },
+    "orderNumber": {
+      "type": "string",
+      "pattern": "^ORD-[0-9]{6}$",
+      "description": "Unique order number"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"],
+      "description": "Order status"
+    },
+    "totalAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total order amount"
+    },
+    "items": {
+      "type": "array",
+      "description": "Order items list",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": ["productId", "quantity", "price"]
+      }
+    },
+    "shippingAddress": {
+      "type": "string",
+      "description": "Shipping address"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Order creation timestamp"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Order last update timestamp"
+    }
+  },
+  "required": [
+    "id",
+    "userId",
+    "orderNumber",
+    "status",
+    "totalAmount"
+  ],
+  "additionalProperties": false
+}

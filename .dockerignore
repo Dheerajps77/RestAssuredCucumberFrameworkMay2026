@@ -1,0 +1,76 @@
+# ═══════════════════════════════════════════════════════════════
+# Docker Build Ignore File
+# Excludes files/folders from being added to Docker image
+# ═══════════════════════════════════════════════════════════════
+
+# Git and Version Control
+.git
+.gitignore
+.gitattributes
+.github
+.gitlab-ci.yml
+.circleci
+
+# Environment Files (CRITICAL: NEVER include credentials in Docker image)
+.env
+.env.local
+.env.*.local
+
+# IDE and Editor Files
+.idea
+.vscode
+.vs
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Build and Distribution
+target/
+build/
+dist/
+out/
+*.class
+*.jar
+*.war
+*.exe
+
+# Maven
+.mvn
+mvnw
+mvnw.cmd
+dependency-reduced-pom.xml
+
+# Gradle (if applicable)
+.gradle
+gradle/
+
+# Reports and Logs (generated at runtime)
+reports/
+allure-reports/
+allure-results/
+target/surefire-reports/
+target/cucumber-reports/
+target/logs/
+
+# Node/npm (if applicable)
+node_modules/
+npm-debug.log
+package-lock.json
+
+# Documentation (optional)
+docs/
+README.md
+*.md
+
+# Miscellaneous
+*.bak
+*.tmp
+*.log
+.DS_Store
+Dockerfile.old
+docker-compose.override.yml

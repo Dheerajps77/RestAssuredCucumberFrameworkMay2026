@@ -1,0 +1,10 @@
+{
+  "id": 101,
+  "name": "Dheeraj",
+  "email": "dheeraj@gmail.com",
+  "skills": ["Java", "Selenium"],
+  "address": {
+    "city": "Delhi",
+    "pin": 110001
+  }
+}

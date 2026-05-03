@@ -1,0 +1,30 @@
+[
+  {
+    "userId": 1,
+    "orderNumber": "ORD-001001",
+    "status": "PENDING",
+    "totalAmount": 1500.00,
+    "shippingAddress": "123 Main St, New York, NY 10001"
+  },
+  {
+    "userId": 2,
+    "orderNumber": "ORD-002001",
+    "status": "CONFIRMED",
+    "totalAmount": 2500.00,
+    "shippingAddress": "456 Oak Ave, Los Angeles, CA 90001"
+  },
+  {
+    "userId": 3,
+    "orderNumber": "ORD-003001",
+    "status": "SHIPPED",
+    "totalAmount": 3200.00,
+    "shippingAddress": "789 Pine Rd, Chicago, IL 60601"
+  },
+  {
+    "userId": 1,
+    "orderNumber": "ORD-001002",
+    "status": "DELIVERED",
+    "totalAmount": 950.00,
+    "shippingAddress": "123 Main St, New York, NY 10001"
+  }
+]

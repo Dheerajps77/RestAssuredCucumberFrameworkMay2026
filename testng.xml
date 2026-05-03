@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+
+<!-- TestNG Suite Configuration
+     This XML file configures test execution parameters including:
+     - Test classes to run
+     - Parallel execution settings
+     - Thread count for parallel tests
+     - Test groups and priorities
+-->
+
+<suite name="REST Assured API Automation Framework" parallel="tests" thread-count="4" verbose="2">
+
+    <!-- ExtentReport Listener: auto-captures PASS/FAIL/SKIP for all tests -->
+    <listeners>
+        <listener class-name="com.automation.listeners.ExtentReportListener"/>
+    </listeners>
+
+    <!-- Configuration for all tests -->
+    <test name="UserAPI Tests" enabled="true">
+        <classes>
+            <class name="com.automation.tests.UserAPITests"/>
+        </classes>
+    </test>
+
+    <test name="OrderAPI Tests" enabled="true">
+        <classes>
+            <class name="com.automation.tests.OrderAPITests"/>
+        </classes>
+    </test>
+
+    <test name="Cucumber Tests" enabled="true">
+        <classes>
+            <class name="com.automation.runners.CucumberTestRunner"/>
+        </classes>
+    </test>
+
+</suite>

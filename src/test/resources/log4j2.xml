@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration packages="com.automation">
+
+    <Properties>
+        <Property name="log.dir">target/logs</Property>
+        <Property name="log.pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n</Property>
+        <Property name="log.detailedPattern">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} [%class.%method:%line] - %msg%n</Property>
+        <Property name="log.archive">target/logs/%d{yyyy-MM-dd}</Property>
+        <Property name="test.result.dir">target/logs/test-results</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- Console Appender for real-time logging -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${log.pattern}"/>
+            <ThresholdFilter level="INFO" onMatch="ACCEPT" onMismatch="DENY"/>
+        </Console>
+
+        <!-- File Appender for all logs -->
+        <File name="FileAll" fileName="${log.dir}/automation.log">
+            <PatternLayout pattern="${log.pattern}"/>
+        </File>
+
+        <!-- Rolling File Appender for daily rotation -->
+        <RollingFile name="RollingFile" fileName="${log.dir}/automation.log"
+                     filePattern="${log.archive}/automation-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${log.pattern}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10"/>
+        </RollingFile>
+
+        <!-- Error Log File -->
+        <File name="ErrorFile" fileName="${log.dir}/errors.log">
+            <PatternLayout pattern="${log.pattern}"/>
+            <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+        </File>
+
+        <!-- Test Results Log (PASS/FAIL/SKIP) -->
+        <File name="TestResultsFile" fileName="${test.result.dir}/test-results.log">
+            <PatternLayout pattern="${log.detailedPattern}"/>
+        </File>
+
+        <!-- API Log File -->
+        <RollingFile name="APILogFile" fileName="${log.dir}/api-calls.log"
+                     filePattern="${log.archive}/api-calls-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${log.detailedPattern}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+        </RollingFile>
+
+        <!-- Debug Log File -->
+        <RollingFile name="DebugLogFile" fileName="${log.dir}/debug.log"
+                     filePattern="${log.archive}/debug-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${log.detailedPattern}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+        </RollingFile>
+
+        <!-- Async Appender for better performance -->
+        <Async name="AsyncFile">
+            <AppenderRef ref="RollingFile"/>
+        </Async>
+    </Appenders>
+
+    <Loggers>
+        <!-- Logger for API classes -->
+        <Logger name="com.automation.api" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncFile"/>
+        </Logger>
+
+        <!-- Logger for utilities -->
+        <Logger name="com.automation.utils" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncFile"/>
+        </Logger>
+
+        <!-- Logger for specifications -->
+        <Logger name="com.automation.specifications" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncFile"/>
+        </Logger>
+
+        <!-- Logger for tests -->
+        <Logger name="com.automation.tests" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncFile"/>
+            <AppenderRef ref="TestResultsFile"/>
+        </Logger>
+
+        <!-- Logger for step definitions -->
+        <Logger name="com.automation.stepdefinitions" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncFile"/>
+            <AppenderRef ref="TestResultsFile"/>
+        </Logger>
+
+        <!-- Logger for API classes -->
+        <Logger name="com.automation.api" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="APILogFile"/>
+            <AppenderRef ref="DebugLogFile"/>
+        </Logger>
+
+        <!-- Root Logger -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncFile"/>
+            <AppenderRef ref="ErrorFile"/>
+        </Root>
+    </Loggers>
+
+</Configuration>

@@ -1,0 +1,210 @@
+version: "3.9"
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Docker Compose - REST Assured API Automation Framework
+#
+# Services:
+#   - api-tests: Run all tests (default)
+#   - smoke-tests: Run smoke tests only (@smoke tag)
+#   - regression-tests: Run regression tests
+#   - full-suite: Run complete test suite
+#
+# Usage:
+#   docker-compose up api-tests                    # Run all tests
+#   docker-compose up smoke-tests                  # Run smoke tests
+#   docker-compose up --env-file .env api-tests    # With credentials
+#   docker-compose logs -f api-tests               # View logs
+#
+# IMPORTANT: Use .env or .env.local to pass sensitive credentials
+# ═══════════════════════════════════════════════════════════════════════════
+
+services:
+  # ═════════════════════════════════════════════════════════════════════════
+  # Run all tests (default)
+  # ═════════════════════════════════════════════════════════════════════════
+  api-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: restassured-all-tests
+    image: restassured-framework:latest
+    
+    # Environment file for credentials (NOT committed to repo)
+    env_file:
+      - .env.local    # Priority 1: Local overrides
+      - .env          # Priority 2: General environment
+    
+    # Environment variables (can override env_file values)
+    environment:
+      - ENVIRONMENT=QA
+      - THREAD_COUNT=4
+      - LOG_LEVEL=INFO
+      - REQUEST_TIMEOUT=30000
+      - RESPONSE_TIMEOUT=30000
+    
+    # Command arguments
+    command:
+      - "-Denv=QA"
+      - "-DthreadCount=4"
+      - "-Dorg.slf4j.simpleLogger.defaultLogLevel=info"
+    
+    # Volume mounts for reports and logs
+    volumes:
+      - ./reports:/app/reports
+      - ./target/logs:/app/target/logs
+      - ./target/surefire-reports:/app/target/surefire-reports
+      - ./target/allure-results:/app/target/allure-results
+    
+    # Network
+    networks:
+      - automation-network
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    
+    # Restart policy
+    restart: "no"
+
+  # ═════════════════════════════════════════════════════════════════════════
+  # Run smoke tests only
+  # ═════════════════════════════════════════════════════════════════════════
+  smoke-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: restassured-smoke-tests
+    image: restassured-framework:latest
+    
+    env_file:
+      - .env.local
+      - .env
+    
+    environment:
+      - ENVIRONMENT=QA
+      - THREAD_COUNT=4
+      - LOG_LEVEL=INFO
+    
+    command:
+      - "-Denv=QA"
+      - "-Dcucumber.filter.tags=@smoke"
+      - "-Dorg.slf4j.simpleLogger.defaultLogLevel=info"
+    
+    volumes:
+      - ./reports:/app/reports
+      - ./target/logs:/app/target/logs
+      - ./target/allure-results:/app/target/allure-results
+    
+    networks:
+      - automation-network
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    
+    restart: "no"
+
+  # ═════════════════════════════════════════════════════════════════════════
+  # Run regression tests
+  # ═════════════════════════════════════════════════════════════════════════
+  regression-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: restassured-regression-tests
+    image: restassured-framework:latest
+    
+    env_file:
+      - .env.local
+      - .env
+    
+    environment:
+      - ENVIRONMENT=UAT
+      - THREAD_COUNT=8
+      - LOG_LEVEL=INFO
+    
+    command:
+      - "-Denv=UAT"
+      - "-DthreadCount=8"
+      - "-Dcucumber.filter.tags=@regression"
+      - "-Dorg.slf4j.simpleLogger.defaultLogLevel=info"
+    
+    volumes:
+      - ./reports:/app/reports
+      - ./target/logs:/app/target/logs
+      - ./target/allure-results:/app/target/allure-results
+    
+    networks:
+      - automation-network
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 4G
+        reservations:
+          cpus: '2'
+          memory: 2G
+    
+    restart: "no"
+
+  # ═════════════════════════════════════════════════════════════════════════
+  # Run complete test suite (all tags)
+  # ═════════════════════════════════════════════════════════════════════════
+  full-suite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: restassured-full-suite
+    image: restassured-framework:latest
+    
+    env_file:
+      - .env.local
+      - .env
+    
+    environment:
+      - ENVIRONMENT=QA
+      - THREAD_COUNT=8
+      - LOG_LEVEL=INFO
+    
+    command:
+      - "-Denv=QA"
+      - "-DthreadCount=8"
+      - "-Dorg.slf4j.simpleLogger.defaultLogLevel=info"
+    
+    volumes:
+      - ./reports:/app/reports
+      - ./target/logs:/app/target/logs
+      - ./target/surefire-reports:/app/target/surefire-reports
+      - ./target/allure-results:/app/target/allure-results
+    
+    networks:
+      - automation-network
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 4G
+        reservations:
+          cpus: '2'
+          memory: 2G
+    
+    restart: "no"
+
+# Network configuration
+networks:
+  automation-network:
+    driver: bridge
+

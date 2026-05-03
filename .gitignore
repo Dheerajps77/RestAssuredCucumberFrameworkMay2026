@@ -1,0 +1,106 @@
+# ════════════════════════════════════════════════════════════════
+# Build & IDE
+# ════════════════════════════════════════════════════════════════
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# VS Code
+.vscode/
+
+# NetBeans
+nb-private/
+
+# ════════════════════════════════════════════════════════════════
+# OS Files
+# ════════════════════════════════════════════════════════════════
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ════════════════════════════════════════════════════════════════
+# Maven
+# ════════════════════════════════════════════════════════════════
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ════════════════════════════════════════════════════════════════
+# Reports (generated at runtime)
+# ════════════════════════════════════════════════════════════════
+reports/
+allure-results/
+allure-report/
+target/cucumber-reports/
+target/surefire-reports/
+target/site/
+target/logs/
+target/allure-results/
+
+# ════════════════════════════════════════════════════════════════
+# CRITICAL: Sensitive / Environment Files
+# NEVER commit real credentials, tokens, API keys, or secrets!
+# ════════════════════════════════════════════════════════════════
+# Environment files with actual credentials
+.env
+.env.local
+.env.*.local
+.env.prod
+.env.uat
+.env.qa
+
+# Secret files
+.secrets
+secrets/
+*.secret
+*.key
+*.pfx
+
+# Credentials and configuration overrides
+src/test/resources/config/local.properties
+src/test/resources/config/*.override.properties
+
+# Sensitive data exports
+*.creds
+*.credentials
+*.password
+
+# ════════════════════════════════════════════════════════════════
+# CI/CD and Docker
+# ════════════════════════════════════════════════════════════════
+docker-compose.override.yml
+.dockercfg
+.docker/config.json
+
+# ════════════════════════════════════════════════════════════════
+# Testing and Coverage
+# ════════════════════════════════════════════════════════════════
+.coverage
+.jacoco
+coverage-report/
+
+# ════════════════════════════════════════════════════════════════
+# Miscellaneous
+# ════════════════════════════════════════════════════════════════
+*.bak
+*.tmp
+*.swp
+*~
+*.orig
+*.rej
