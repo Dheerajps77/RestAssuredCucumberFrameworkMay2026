@@ -25,7 +25,8 @@ public class JacksonDemo {
         // JSON FILE -> JAVA OBJECT
         // ====================================
 
-        Employee emp = mapper.readValue(new File(System.getProperty("user.dir")+"/src/test/resources/testdata/employee.json"), Employee.class);
+        File file = new File(jsonFileData);
+        Employee emp = mapper.readValue(file, Employee.class);
 
         System.out.println(emp.getName());
         System.out.println(emp.getAddress().getCity());
