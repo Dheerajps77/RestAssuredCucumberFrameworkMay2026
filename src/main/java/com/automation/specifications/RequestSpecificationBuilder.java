@@ -1,6 +1,9 @@
 package com.automation.specifications;
 
 import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.config.HttpClientConfig;
+import io.restassured.config.RestAssuredConfig;
+import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import org.apache.logging.log4j.LogManager;
@@ -168,7 +171,7 @@ public class RequestSpecificationBuilder {
      * @return Builder instance for chaining
      */
     public RequestSpecificationBuilder withLogging() {
-        builder.addFilter(io.restassured.filter.log.RequestLoggingFilter.logRequestTo(System.out));
+        builder.addFilter(RequestLoggingFilter.logRequestTo(System.out));
         logger.debug("Request logging enabled");
         return this;
     }
@@ -180,8 +183,8 @@ public class RequestSpecificationBuilder {
      * @return Builder instance for chaining
      */
     public RequestSpecificationBuilder withConnectTimeout(int timeoutMs) {
-        builder.setConfig(io.restassured.config.RestAssuredConfig.config()
-                .httpClient(io.restassured.config.HttpClientConfig.httpClientConfig()
+        builder.setConfig(RestAssuredConfig.config()
+                .httpClient(HttpClientConfig.httpClientConfig()
                         .setParam("http.connection.timeout", timeoutMs)));
         logger.debug("Connect timeout set to: {} ms", timeoutMs);
         return this;

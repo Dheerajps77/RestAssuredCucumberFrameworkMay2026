@@ -7,10 +7,8 @@ import org.testng.annotations.DataProvider;
 @CucumberOptions(
         // Feature files location
         features = "src/test/resources/features",
-
         // Step definitions and hooks location
         glue = {"com.automation.stepdefinitions", "com.automation.hooks"},
-
         // Output formats
         plugin = {
                 "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm",
@@ -31,17 +29,9 @@ import org.testng.annotations.DataProvider;
         tags = "not @ignore and not @skip"
 )
 public class CucumberTestRunner extends AbstractTestNGCucumberTests {
-
-    /**
-     * Enables parallel execution of scenarios.
-     * Returns scenarios as data provider for TestNG parallel execution.
-     *
-     * @return Scenario data provider
-     */
     @DataProvider(parallel = true)
     @Override
     public Object[][] scenarios() {
-
         return super.scenarios();
     }
 }
