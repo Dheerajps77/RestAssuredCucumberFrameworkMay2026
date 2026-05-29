@@ -9086,12 +9086,12 @@ FROM maven:3.9.6-eclipse-temurin-17 AS builder
 WORKDIR /app
 
 # Copy only POM first to cache dependency layer
-COPY pom.xml .
+COPY ../pom.xml .
 RUN mvn dependency:resolve -q
 
 # Copy the rest of the source
-COPY src ./src
-COPY testng.xml .
+COPY ../src ./src
+COPY ../testng.xml .
 
 # Compile (do NOT run tests during build)
 RUN mvn clean test-compile -q -DskipTests

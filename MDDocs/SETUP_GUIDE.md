@@ -524,6 +524,6 @@ start reports/extent-reports/ExtentReport_*.html
 
 **Setup complete! You're ready to start testing. 🎉**
 
-For questions, refer to [EMPLOYEE_QUICKSTART.md](./EMPLOYEE_QUICKSTART.md)
+For questions, refer to [EMPLOYEE_QUICKSTART.md](../EMPLOYEE_QUICKSTART.md)
 
 

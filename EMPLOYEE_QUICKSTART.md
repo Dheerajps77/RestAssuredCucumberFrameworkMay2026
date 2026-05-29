@@ -320,8 +320,8 @@ Edit the config file to see API endpoints and timeouts:
 
 ### 📖 Read These First:
 1. **[Maven Commands Guide](./MAVEN_COMMANDS_GUIDE.md)** - All Maven commands
-2. **[REST Assured Documentation](./RestAssuredCucumberAutomationFrameworkSkeleton.md)** - Full API reference
-3. **[Data Utilities Guide](./DATA_UTILITIES_GUIDE.md)** - Helper utilities
+2. **[REST Assured Documentation](MDDocs/RestAssuredCucumberAutomationFrameworkSkeleton.md)** - Full API reference
+3. **[Data Utilities Guide](MDDocs/DATA_UTILITIES_GUIDE.md)** - Helper utilities
 
 ### 🎓 Useful Links:
 - REST Assured: https://rest-assured.io/
@@ -336,9 +336,9 @@ Edit the config file to see API endpoints and timeouts:
 | Question | Who to Ask |
 |----------|-----------|
 | "How do I run tests?" | Check [MAVEN_COMMANDS_GUIDE.md](./MAVEN_COMMANDS_GUIDE.md) |
-| "How do I write a test?" | Check [RestAssuredCucumberAutomationFrameworkSkeleton.md](./RestAssuredCucumberAutomationFrameworkSkeleton.md) |
+| "How do I write a test?" | Check [RestAssuredCucumberAutomationFrameworkSkeleton.md](MDDocs/RestAssuredCucumberAutomationFrameworkSkeleton.md) |
 | "My test is failing" | Check logs in `target/logs/automation.log` |
-| "How do I use utilities?" | Check [DATA_UTILITIES_GUIDE.md](./DATA_UTILITIES_GUIDE.md) |
+| "How do I use utilities?" | Check [DATA_UTILITIES_GUIDE.md](MDDocs/DATA_UTILITIES_GUIDE.md) |
 | "Technical questions" | Ask Dheeraj or check the README.md |
 
 ---
@@ -352,7 +352,7 @@ Edit the config file to see API endpoints and timeouts:
 - [ ] Run `mvn clean test -Dcucumber.filter.tags="@smoke"`
 - [ ] Check reports in `reports/extent-reports/`
 - [ ] Read [MAVEN_COMMANDS_GUIDE.md](./MAVEN_COMMANDS_GUIDE.md)
-- [ ] Read [DATA_UTILITIES_GUIDE.md](./DATA_UTILITIES_GUIDE.md)
+- [ ] Read [DATA_UTILITIES_GUIDE.md](MDDocs/DATA_UTILITIES_GUIDE.md)
 - [ ] Ask questions if stuck!
 
 ---

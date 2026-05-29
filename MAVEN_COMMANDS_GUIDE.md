@@ -352,8 +352,8 @@ allure serve target/allure-results
 
 ## 🔗 Related Documentation
 
-- [Framework Setup Guide](./SETUP_GUIDE.md)
+- [Framework Setup Guide](MDDocs/SETUP_GUIDE.md)
 - [Employee Quick Start](./EMPLOYEE_QUICKSTART.md)
-- [API Documentation](./RestAssuredCucumberAutomationFrameworkSkeleton.md)
+- [API Documentation](MDDocs/RestAssuredCucumberAutomationFrameworkSkeleton.md)
 
 
