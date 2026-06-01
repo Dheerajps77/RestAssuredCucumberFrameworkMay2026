@@ -11,7 +11,8 @@ import static io.restassured.RestAssured.given;
 public class SecurityManager {
 
     private static String token;
-    private static final Set<String>SENSITIVE_HEADERS =new HashSet<>();
+    private static final Set<String> SENSITIVE_HEADERS = new HashSet<>();
+
     static {
 
         SENSITIVE_HEADERS.add("Authorization");
@@ -49,12 +50,12 @@ public class SecurityManager {
      * Generate Token
      */
     private static void generateToken() {
-        Response response =given()
-                        .contentType("application/json")
-                        .body(getAuthPayload())
-                        .post("/auth");
+        Response response = given()
+                .contentType("application/json")
+                .body(getAuthPayload())
+                .post("/auth");
 
-        token =response.jsonPath().getString("access_token");
+        token = response.jsonPath().getString("access_token");
     }
 
     /**
@@ -101,10 +102,9 @@ public class SecurityManager {
      * Auto Refresh Token
      */
     public static Response executeWithTokenRefresh(String endpoint) {
-        Response response =
-                given()
-                        .header("Authorization", "Bearer " + getToken())
-                        .get(endpoint);
+        Response response = given()
+                .header("Authorization", "Bearer " + getToken())
+                .get(endpoint);
         if (response.statusCode() == 401) {
             System.out.println("Token Expired. Refreshing...");
             refreshToken();
