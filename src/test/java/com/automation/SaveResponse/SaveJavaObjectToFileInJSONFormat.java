@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.File;
 
-public class SaveJavaObjectToJSON {
+public class SaveJavaObjectToFileInJSONFormat {
     public static void main(String[] args) throws Exception {
         Employee employee = new Employee(101, "Dheeraj", "QA");
         ObjectMapper mapper = new ObjectMapper();
