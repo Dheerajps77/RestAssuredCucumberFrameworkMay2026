@@ -30,12 +30,13 @@ public class FilterAndSpecificationsEnterpriseLevelUtility {
 
     public static class RetryFilter implements Filter {
         private final int maxRetry;
+
         public RetryFilter(int maxRetry) {
             this.maxRetry = maxRetry;
         }
 
         @Override
-        public Response filter(FilterableRequestSpecification req, FilterableResponseSpecification res,FilterContext ctx) {
+        public Response filter(FilterableRequestSpecification req, FilterableResponseSpecification res, FilterContext ctx) {
             Response response = null;
             for (int i = 1; i <= maxRetry; i++) {
                 response = ctx.next(req, res);
@@ -52,17 +53,17 @@ public class FilterAndSpecificationsEnterpriseLevelUtility {
     public static class CorrelationFilter implements Filter {
 
         @Override
-        public Response filter(FilterableRequestSpecification req,FilterableResponseSpecification res,FilterContext ctx) {
-            String correlationId =UUID.randomUUID().toString();
-            req.header("X-Correlation-ID",correlationId);
+        public Response filter(FilterableRequestSpecification req, FilterableResponseSpecification res, FilterContext ctx) {
+            String correlationId = UUID.randomUUID().toString();
+            req.header("X-Correlation-ID", correlationId);
             return ctx.next(req, res);
         }
     }
 
     public static class AuthenticationFilter implements Filter {
         @Override
-        public Response filter(FilterableRequestSpecification req,FilterableResponseSpecification res,FilterContext ctx) {
-            req.header("Authorization","Bearer enterpriseToken");
+        public Response filter(FilterableRequestSpecification req, FilterableResponseSpecification res, FilterContext ctx) {
+            req.header("Authorization", "Bearer enterpriseToken");
             return ctx.next(req, res);
         }
     }
@@ -73,12 +74,12 @@ public class FilterAndSpecificationsEnterpriseLevelUtility {
                                FilterableResponseSpecification res,
                                FilterContext ctx) {
 
-            long start =System.currentTimeMillis();
-            Response response =ctx.next(req, res);
+            long start = System.currentTimeMillis();
+            Response response = ctx.next(req, res);
 
-            long end =System.currentTimeMillis();
+            long end = System.currentTimeMillis();
             long total = end - start;
-            System.out.println("Response Time : "+ total);
+            System.out.println("Response Time : " + total);
             if (total > 3000) {
                 throw new RuntimeException("API is slow");
             }
@@ -88,15 +89,15 @@ public class FilterAndSpecificationsEnterpriseLevelUtility {
 
     public static class HeaderValidationFilter implements Filter {
         private static final List<String>
-                BLACKLISTED_HEADERS = Arrays.asList("Server","X-Powered-By");
+                BLACKLISTED_HEADERS = Arrays.asList("Server", "X-Powered-By");
 
         @Override
-        public Response filter(FilterableRequestSpecification req,FilterableResponseSpecification res,
-                FilterContext ctx) {
-            Response response =ctx.next(req, res);
-            Headers headers =response.getHeaders();
+        public Response filter(FilterableRequestSpecification req, FilterableResponseSpecification res,
+                               FilterContext ctx) {
+            Response response = ctx.next(req, res);
+            Headers headers = response.getHeaders();
 
-            for (String header :BLACKLISTED_HEADERS) {
+            for (String header : BLACKLISTED_HEADERS) {
                 if (headers.hasHeaderWithName(header)) {
                     throw new RuntimeException("Blacklisted Header Found");
                 }
@@ -109,11 +110,11 @@ public class FilterAndSpecificationsEnterpriseLevelUtility {
 
         @Override
         public Response filter(FilterableRequestSpecification req, FilterableResponseSpecification res,
-                FilterContext ctx) {
-            System.out.println("URI : "+ req.getURI());
-            System.out.println("METHOD : "+ req.getMethod());
-            Response response =ctx.next(req, res);
-            System.out.println("STATUS : "+ response.statusCode());
+                               FilterContext ctx) {
+            System.out.println("URI : " + req.getURI());
+            System.out.println("METHOD : " + req.getMethod());
+            Response response = ctx.next(req, res);
+            System.out.println("STATUS : " + response.statusCode());
             return response;
         }
     }
@@ -129,7 +130,7 @@ public class FilterAndSpecificationsEnterpriseLevelUtility {
             return new RequestSpecBuilder()
                     .setBaseUri("https://reqres.in")
                     .setContentType(ContentType.JSON)
-                    .addHeader("Accept","application/json")
+                    .addHeader("Accept", "application/json")
                     .setRelaxedHTTPSValidation()
                     .addFilter(new RetryFilter(3))
                     .addFilter(new CorrelationFilter())

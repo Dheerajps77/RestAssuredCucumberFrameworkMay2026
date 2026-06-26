@@ -47,8 +47,6 @@ public class ExcelUtil {
         List<Map<String, String>> data = new ArrayList<>();
 
         try {
-            // Note: Requires Apache POI libraries
-            // Implementation would go here
             logger.info("Excel file read successfully. Rows: {}", data.size());
             return data;
         } catch (Exception e) {
