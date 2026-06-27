@@ -252,7 +252,7 @@ given().queryParam("size", 20)
 // What: Add multiple query params via Map
 Map<String, Object> params = new HashMap<>();
 params.put("status", "ACTIVE");
-params.put("role", "ADMIN");
+    params.put("role", "ADMIN");
 given().queryParams(params)
 
 // Method: queryParams(String name, Object value, Object... nameValuePairs)
