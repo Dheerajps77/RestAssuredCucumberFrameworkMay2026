@@ -21,7 +21,7 @@ public class TokenManager {
     // Thread-local storage for tokens to support parallel execution
     private final ThreadLocal<Map<String, TokenData>> tokenStore = ThreadLocal.withInitial(HashMap::new);
 
-    private TokenManager() {
+    public TokenManager() {
         logger.info("TokenManager initialized");
     }
 
