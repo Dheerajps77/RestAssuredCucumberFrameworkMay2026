@@ -21,7 +21,8 @@
 ## 1. What is Interceptor in Filter?
 
 ### Simple English Definition
-> **Interceptor = Someone standing at the door who checks/modifies your request BEFORE it goes in, and checks/modifies the response BEFORE it comes back to you.**
+> **Interceptor = Someone standing at the door who checks/modifies your request BEFORE it goes in, and 
+> checks/modifies the response BEFORE it comes back to you.**
 
 Think of it like a **security guard at an office building:**
 - You (Test) want to enter (API call)
@@ -51,6 +52,21 @@ Your Test Code
      ▼
 Your Test Code gets Response
 ```
+
+What Can a Filter Do?
+    A filter can:
+    
+1. Add Authentication Token 
+2. Log Request
+3. Log Response 
+4. Retry API 
+5. Handle Rate Limit 
+6. Measure Response Time 
+7. Add Correlation ID 
+8. Modify Headers 
+9. Mask Sensitive Data 
+10. Refresh Token Automatically
+
 
 ### Why "Interceptor" word is used?
 - **Intercept** = catch/stop in the middle

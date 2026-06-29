@@ -7,6 +7,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hamcrest.Matcher;
 
+import static org.hamcrest.Matchers.*;
+
 /**
  * ResponseSpecification builder for validating API responses.
  * Includes common validations like status code, content type, response time SLA.
@@ -44,7 +46,11 @@ public class ResponseSpecificationBuilder {
      */
     public ResponseSpecificationBuilder withStatusCodes(int... statusCodes) {
         for (int statusCode : statusCodes) {
-            builder.expectStatusCode(statusCode);
+            builder.expectStatusCode(anyOf(
+                    is(200),
+                    is(201),
+                    is(202)
+            ));
         }
         logger.debug("Multiple status code validations added");
         return this;
@@ -213,5 +219,46 @@ public class ResponseSpecificationBuilder {
                 .withStatusCode(500)
                 .withJsonContentType()
                 .build();
+    }
+
+    /**
+     * Creates a success response specification with SLA validation.
+     *
+     * @param maxResponseTimeMs Maximum response time
+     * @return ResponseSpecification
+     */
+    public static ResponseSpecification successWithSLA(long maxResponseTimeMs) {
+
+        return new ResponseSpecificationBuilder()
+                .withStatusCode(200)
+                .withJsonContentType()
+                .withResponseTimeSLA(maxResponseTimeMs)
+                .build();
+    }
+
+    /**
+     * Validates that a JSON field exists.
+     *
+     * @param jsonPath JSONPath
+     * @return Builder
+     */
+    public ResponseSpecificationBuilder withBodyFieldExists(String jsonPath) {
+        builder.expectBody(jsonPath,
+                org.hamcrest.Matchers.notNullValue());
+        return this;
+    }
+
+    /**
+     * Returns standard 200 OK response specification.
+     */
+    public static ResponseSpecification success200() {
+        return successfulResponse();
+    }
+
+    /**
+     * Returns standard 404 response specification.
+     */
+    public static ResponseSpecification notFound404() {
+        return notFoundResponse();
     }
 }

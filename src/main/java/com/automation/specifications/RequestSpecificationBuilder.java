@@ -3,6 +3,7 @@ package com.automation.specifications;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.filter.Filter;
 import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
@@ -199,5 +200,35 @@ public class RequestSpecificationBuilder {
         RequestSpecification spec = builder.build();
         logger.info("RequestSpecification built successfully");
         return spec;
+    }
+
+    /**
+     * Adds any custom Rest Assured filter.
+     *
+     * @param filter Rest Assured Filter
+     * @return Builder instance
+     */
+    public RequestSpecificationBuilder withAuthFilter(Filter filter) {
+        builder.addFilter(filter);
+        logger.debug("Authentication filter added.");
+        return this;
+    }
+
+    /**
+     * Adds any Rest Assured filter.
+     */
+    public RequestSpecificationBuilder withFilter(Filter filter) {
+        builder.addFilter(filter);
+        logger.debug("Filter added : {}", filter.getClass().getSimpleName());
+        return this;
+    }
+
+    /**
+     * Adds CorrelationIdFilter.
+     */
+    public RequestSpecificationBuilder withCorrelationId() {
+        builder.addFilter(new CorrelationIdFilter());
+        logger.debug("CorrelationIdFilter added.");
+        return this;
     }
 }
